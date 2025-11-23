@@ -1,0 +1,64 @@
+volumes:
+  db-data:
+  db-data-extra:
+  redis-data:
+services:
+  server:
+    build:
+      context: . 
+    env_file:
+      - .env
+    command: >
+      sh -c "alembic upgrade head && uvicorn src.main:app --host 0.0.0.0 --port 8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+  db:
+    image: postgres:18.1-alpine
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - db-data-extra:/var/lib/postgresql
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  redis:
+    image: redis:8.0.5-alpine
+    volumes:
+      - redis-data:/data
+    environment:
+      - ${REDIS_PORT}
+    command: >
+      redis-server
+      --port ${REDIS_PORT}
+      --maxmemory 2gb
+      --maxmemory-policy allkeys-lru
+      --save ""
+    healthcheck:
+      test: ["CMD", "redis-cli", "-p", "${REDIS_PORT}", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  nginx:
+    image: nginx:alpine3.22
+    ports:
+      - "80:80"
+    volumes:
+      - type: bind
+        source: ./nginx.conf
+        target: /etc/nginx/nginx.conf
+        read_only: true
+    depends_on:
+      - server
+  

@@ -1,0 +1,67 @@
+[project]
+name = "fastapi_task"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.17.2",
+    "asyncpg>=0.30.0",
+    "bcrypt>=5.0.0",
+    "cryptography>=46.0.3",
+    "fastapi>=0.121.0",
+    "pydantic-config>=0.3.0",
+    "pyjwt>=2.10.1",
+    "python-dotenv>=1.2.1",
+    "python-multipart>=0.0.20",
+    "redis>=7.1.0",
+    "sqlalchemy>=2.0.44",
+    "uvicorn>=0.38.0",
+]
+
+[dependency-groups]
+dev = [
+    "aiosqlite>=0.21.0",
+    "httpx>=0.28.1",
+    "pytest>=8.4.2",
+    "pytest-asyncio>=1.2.0",
+    "ruff>=0.14.3",
+]
+
+[tool.ruff]
+line-length = 79
+indent-width = 4
+
+[tool.ruff.lint]
+select = [ 
+    # Code quality & bug detection
+    "B",     # Bug-prone code patterns
+    "F",     # Pyflakes - undefined names, unused imports
+    "BLE",   # Blind except statements (overly broad exceptions)
+    
+    # Style & formatting (PEP 8)
+    "E",     # Pycodestyle errors
+    "W",     # Pycodestyle warnings
+    "C4",    # Flake8-comprehensions - better comprehension usage
+    
+    # Modern Python & maintenance
+    "UP",    # Pyupgrade - suggests modern Python syntax
+    "SIM",   # Code simplifications - suggests cleaner patterns
+    
+    # Type safety & documentation
+    "ANN",   # Type annotation coverage
+    "ARG",   # Unused function arguments
+    
+    #Security
+    "S",     # Flake8-bandit - security issues
+    
+    # Import organization
+    "I",     # Isort - consistent import sorting
+    
+    # Naming conventions
+    "N",     # PEP 8 naming conventions (camelCase, snake_case, etc.)
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
